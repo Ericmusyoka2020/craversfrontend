@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Market Data | Wariara Cars Central Rift</title>
+<<<<<<< HEAD
+=======
+  <meta name="theme-color" content="#047857" />
+  <link rel="manifest" href="manifest.webmanifest" />
+>>>>>>> 3285500 (Update frontend changes)
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -20,8 +25,78 @@
       <p class="text-slate-600 mt-3 max-w-xl mx-auto">Market insights and vehicle data will be available here soon.</p>
     </section>
   </main>
+<<<<<<< HEAD
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
     Wariara Cars Central Rift
   </footer>
+=======
+  <aside id="install-banner" class="hidden fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-xl rounded-xl border border-emerald-200 bg-white p-4 shadow-xl" role="dialog" aria-label="Install Wariara Cars app">
+    <div class="flex items-start gap-3">
+      <img src="icon-192.png" alt="" class="h-10 w-10 rounded-lg" />
+      <div class="min-w-0 flex-1">
+        <h2 class="font-extrabold text-slate-900">Install Wariara Cars</h2>
+        <p id="install-help" class="mt-0.5 text-xs text-slate-600">Add the app to your home screen for quicker access.</p>
+      </div>
+      <button type="button" onclick="dismissInstallPrompt()" class="rounded px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Dismiss install prompt">✕</button>
+    </div>
+    <div class="mt-3 flex justify-end">
+      <button type="button" onclick="installApp()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">Install App</button>
+    </div>
+  </aside>
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Wariara Cars Central Rift
+  </footer>
+  <script>
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById("install-banner");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      localStorage.setItem("wariara_install_prompt_dismissed", "installed");
+      installBanner.classList.add("hidden");
+      deferredInstallPrompt = null;
+    });
+
+    async function installApp() {
+      const help = document.getElementById("install-help");
+      if (!deferredInstallPrompt) {
+        help.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
+          ? "To install, tap Share in your browser, then choose Add to Home Screen."
+          : "If no install prompt appears, open your browser menu and choose Install app or Add to Home screen.";
+        return;
+      }
+
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === "accepted") {
+        localStorage.setItem("wariara_install_prompt_dismissed", "installed");
+        installBanner.classList.add("hidden");
+      } else {
+        help.textContent = "You can install the app later from your browser menu.";
+      }
+    }
+
+    function dismissInstallPrompt() {
+      localStorage.setItem("wariara_install_prompt_dismissed", "dismissed");
+      installBanner.classList.add("hidden");
+    }
+
+    const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!isInstalled && !localStorage.getItem("wariara_install_prompt_dismissed")) {
+      installBanner.classList.remove("hidden");
+    }
+
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        console.error("Could not register the app service worker.", error);
+      });
+    }
+  </script>
+>>>>>>> 3285500 (Update frontend changes)
 </body>
 </html>
