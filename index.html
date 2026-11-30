@@ -5,7 +5,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="qUgqp21jb6UqH_pNwFYoNBxl_V3qVZxFTBgH0CLQArY" />
   <title>Wariara Cars Central Rift | Buy & Sell Cars, Trucks, Bikes & Spare Parts</title>
   <link rel="preconnect" href="https://carscrawers.onrender.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -36,7 +35,7 @@
         <button type="button" onclick="switchPage('market', 'motor')" class="flex items-center gap-2.5 text-left">
           <img src="logo.png" alt="Wariara Cars Central Rift Logo" class="w-9 h-9 rounded-lg object-contain bg-slate-100 border border-slate-200" />
           <span>
-            <strong class="block text-sm sm:text-base leading-none text-slate-900">Wariara Cars&spares</strong>
+            <strong class="block text-sm sm:text-base leading-none text-slate-900">Wariara Cars</strong>
             <span class="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Central Rift</span>
           </span>
         </button>
@@ -684,7 +683,7 @@
 
   <script>
     const API_BASE = window.WARIARA_API_BASE || "https://carscrawers.onrender.com";
-    const PAYHERO_BACKEND_URL = window.PAYHERO_BACKEND_URL || "https://warairapromt.vercel.app";
+    const PAYHERO_BACKEND_URL = window.PAYHERO_BACKEND_URL || "https://parero.vercel.app";
     const apiUrl = (path) => `${API_BASE}${path}`;
 
     let seller = JSON.parse(localStorage.getItem("wariara_seller") || "null");
@@ -719,6 +718,25 @@
       const headers = { ...(options.headers || {}) };
       if (options.body && !headers["Content-Type"]) {
         headers["Content-Type"] = "application/json";
+      }
+      const requestUrl = new URL(path, window.location.origin);
+      const method = String(options.method || "GET").toUpperCase();
+      const sellerRoute = /^\/api\/sellers\/[^/]+\/(?:notifications|listings|appeal)$/.test(requestUrl.pathname);
+      const listingRoute = requestUrl.pathname.match(/^\/api\/listings\/[^/]+(?:\/(status|repost|prioritize))?$/);
+      const requiresSellerAuth = requestUrl.pathname === "/api/sellers/lookup" ||
+        sellerRoute ||
+        requestUrl.pathname === "/api/plans/purchase" && method === "POST" ||
+        requestUrl.pathname === "/api/listings" && method === "POST" ||
+        Boolean(listingRoute && (
+          method === "PUT" && !listingRoute[1] ||
+          method === "PATCH" && listingRoute[1] === "status" ||
+          method === "POST" && ["repost", "prioritize"].includes(listingRoute[1])
+        ));
+      if (requiresSellerAuth) {
+        const firebase = await getFirebaseAuth();
+        const firebaseUser = await firebase.waitForUser();
+        if (!firebaseUser) throw new Error("Your seller sign-in has expired. Please sign in again.");
+        headers.Authorization = `Bearer ${await firebaseUser.getIdToken()}`;
       }
       const res = await fetch(apiUrl(path), { ...options, headers });
       const data = await res.json().catch(() => ({}));
@@ -775,6 +793,10 @@
           const auth = authSdk.getAuth(app);
           return {
             auth,
+            waitForUser: async () => {
+              await auth.authStateReady();
+              return auth.currentUser;
+            },
             createAccount: (email, password) => authSdk.createUserWithEmailAndPassword(auth, email, password),
             signIn: (email, password) => authSdk.signInWithEmailAndPassword(auth, email, password),
             signInWithGoogle: () => authSdk.signInWithPopup(auth, new authSdk.GoogleAuthProvider()),
