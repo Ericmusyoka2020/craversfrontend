@@ -5,9 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wariara Cars Central Rift | Buy & Sell Cars, Trucks, Bikes & Spare Parts</title>
-  <meta name="theme-color" content="#047857" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://carscrawers.onrender.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,12 +29,13 @@
 
   <!-- TOP NAVIGATION (NO ADMIN BUTTON) -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-nowrap items-center justify-between gap-2">
-      <div class="flex min-w-0 items-center gap-4 lg:gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4 lg:gap-6">
         <button type="button" onclick="switchPage('market', 'motor')" class="flex items-center gap-2.5 text-left">
           <img src="logo.png" alt="Wariara Cars Central Rift Logo" class="w-9 h-9 rounded-lg object-contain bg-slate-100 border border-slate-200" />
           <span>
-            <strong class="block text-base sm:text-lg leading-tight text-slate-900">Wariara Cars Central Rift</strong>
+            <strong class="block text-sm sm:text-base leading-none text-slate-900">Wariara Cars</strong>
+            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Central Rift</span>
           </span>
         </button>
 
@@ -46,35 +44,29 @@
           <button type="button" onclick="switchPage('market', 'part')" class="hover:text-emerald-700">Spare Parts</button>
           <button type="button" onclick="switchPage('dealers')" class="hover:text-emerald-700">Dealer</button>
           <button type="button" onclick="openSellerWorkspace()" class="hover:text-emerald-700">My Posts</button>
-          <a href="market.html" class="hover:text-emerald-700">Market Data</a>
           <a href="terms.html" class="hover:text-emerald-700">Terms & Conditions</a>
         </nav>
       </div>
 
-      <div class="ml-auto hidden items-center gap-2 text-xs sm:text-sm lg:flex">
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
         <button type="button" onclick="openSellerOnboardingModal(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 sm:px-3.5 py-2 rounded-lg shadow-sm">
           Sell With Us
         </button>
         <button type="button" onclick="openSellerWorkspace()" id="seller-pill-btn" class="border border-slate-300 hover:bg-slate-50 font-semibold px-3 py-2 rounded-lg">
           Seller Account
         </button>
+        <!-- Mobile hamburger menu button -->
+        <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-panel">
+          <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
       </div>
-      <button type="button" onclick="toggleMobileMenu()" class="ml-auto shrink-0 rounded-lg p-2 hover:bg-slate-100 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-panel">
-        <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
     </div>
 
     <!-- QUICK SELLER & INFO BUTTON BAR (MOBILE & DESKTOP COMPATIBLE) -->
     <div class="border-t border-slate-100 bg-slate-50 px-4 sm:px-6 py-2">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-2 text-xs font-bold">
-        <button type="button" onclick="openSellerOnboardingModal(this)" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 lg:hidden">
-          Sell With Us
-        </button>
-        <button type="button" onclick="openSellerWorkspace()" id="seller-pill-btn-mobile" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-800 hover:border-emerald-600 lg:hidden">
-          Seller Account
-        </button>
         <button type="button" onclick="startSellingForCategory('motor', this)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap">
           Sell Your Car
         </button>
@@ -118,7 +110,6 @@
       <button type="button" onclick="switchPage('market', 'part'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Spare Parts</button>
       <button type="button" onclick="switchPage('dealers'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Dealer</button>
       <button type="button" onclick="openSellerWorkspace(); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">My Posts</button>
-      <a href="market.html" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200 block">Market Data</a>
       <a href="terms.html" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200 block">Terms & Conditions</a>
       <hr class="border-slate-200 my-2" />
       <button type="button" onclick="openSellerOnboardingModal(this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-emerald-600 text-white font-bold border border-emerald-700">Sell With Us</button>
@@ -142,6 +133,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 lg:p-6 mb-4 sm:mb-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 sm:mb-4">
           <div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900">Wariara Cars Central Rift</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
               Approved listings only — search by car, spare part, or seller name and contact directly.
             </p>
@@ -257,16 +249,6 @@
       </div>
 
       <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-      <section id="spare-parts-preview" class="mt-8 border-t border-slate-200 pt-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-extrabold">Spare Parts</h2>
-            <p class="text-sm text-slate-500">Latest spare parts listed below the cars.</p>
-          </div>
-          <button type="button" onclick="setCat('part')" class="rounded-lg border border-emerald-700 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50">Browse all spare parts</button>
-        </div>
-        <div id="spare-parts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-      </section>
     </section>
 
     <!-- PAGE 2: DEALERS & SHOWROOMS -->
@@ -378,9 +360,9 @@
           </button>
         </form>
 
-        <!-- Forgot Password (Firebase sends a secure reset link) -->
+        <!-- Forgot Password -->
         <form id="form-forgot" onsubmit="requestPasswordReset(event, this.querySelector('button[type=submit]'))" class="hidden space-y-3 text-sm">
-          <p class="text-xs text-slate-500">Firebase will email you a secure password reset link.</p>
+          <p class="text-xs text-slate-500">We will email you a secure password reset link.</p>
           <div>
             <label class="block text-xs font-bold mb-1">Account Email Address *</label>
             <input id="fp-email" type="email" required placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
@@ -433,7 +415,7 @@
         <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="font-extrabold text-lg">Post Plans (M-Pesa via PayHero)</h3>
+              <h3 class="font-extrabold text-lg">Post Plans (M-Pesa)</h3>
               <p class="text-xs text-slate-500">Your first 5 posts are free and each runs for 14 days after approval. Paid plan duration is set by the plan.</p>
             </div>
             <button type="button" onclick="startSellingFlow(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
@@ -631,7 +613,7 @@
     </div>
   </div>
 
-  <!-- PAYHERO M-PESA PAYMENT MODAL (FOR POST PLANS & PRIORITISE) -->
+  <!-- M-PESA PAYMENT MODAL (FOR POST PLANS & PRIORITISE) -->
   <div id="modal-payhero" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-xl">
       <button type="button" onclick="closePayHeroModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
@@ -682,7 +664,6 @@
     <div class="flex flex-wrap items-center justify-center gap-4 mb-1 font-semibold text-slate-600">
       <a href="terms.html" class="hover:text-emerald-700 underline">Terms & Conditions</a>
       <a href="faq.html" class="hover:text-emerald-700 underline">FAQ</a>
-      <a href="market.html" class="hover:text-emerald-700 underline">Market Data</a>
       <button type="button" onclick="startSellingForCategory('motor', this)" class="hover:text-emerald-700 underline">Advertise With Us</button>
       <button type="button" onclick="openInfoModal('contact')" class="hover:text-emerald-700 underline">Contact: 0184966000</button>
     </div>
@@ -696,20 +677,6 @@
       <div class="flex gap-2 text-xs font-bold">
         <button type="button" onclick="dismissCookieNotice()" class="rounded-lg bg-emerald-600 px-3 py-2 text-white">Got it</button>
       </div>
-    </div>
-  </aside>
-
-  <aside id="install-banner" class="hidden fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-xl rounded-xl border border-emerald-200 bg-white p-4 shadow-xl" role="dialog" aria-label="Install Wariara Cars app">
-    <div class="flex items-start gap-3">
-      <img src="icon-192.png" alt="" class="h-10 w-10 rounded-lg" />
-      <div class="min-w-0 flex-1">
-        <h2 class="font-extrabold text-slate-900">Install Wariara Cars</h2>
-        <p id="install-help" class="mt-0.5 text-xs text-slate-600">Add the app to your home screen for quicker access.</p>
-      </div>
-      <button type="button" onclick="dismissInstallPrompt()" class="rounded px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Dismiss install prompt">✕</button>
-    </div>
-    <div class="mt-3 flex justify-end">
-      <button type="button" onclick="installApp()" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">Install App</button>
     </div>
   </aside>
 
@@ -815,7 +782,7 @@
           const response = await fetch(apiUrl("/api/config"), { cache: "no-store" });
           const config = await response.json().catch(() => ({}));
           if (!response.ok || !config.firebase?.apiKey || !config.firebase?.projectId) {
-            throw new Error(config.error || "Firebase sign-in configuration is unavailable.");
+            throw new Error(config.error || "Sign-in is temporarily unavailable. Please try again later.");
           }
           const [appSdk, authSdk] = await Promise.all([
             import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
@@ -847,9 +814,11 @@
 
     function firebaseAuthErrorMessage(error) {
       if (error?.code === "auth/configuration-not-found") {
-        return "Firebase Authentication is not configured for this project. In Firebase Console, open Build > Authentication, click Get started, then enable Email/Password and Google sign-in providers.";
+        return "Sign-in is temporarily unavailable. Please try again later.";
       }
-      return error?.message || "Firebase sign-in is unavailable right now. Please try again.";
+      const message = String(error?.message || "");
+      if (/firebase/i.test(message)) return "Sign-in is unavailable right now. Please try again.";
+      return message || "Sign-in is unavailable right now. Please try again.";
     }
 
     async function boot() {
@@ -876,9 +845,7 @@
     }
 
     function updateSellerPill() {
-      const label = seller ? seller.name : "Seller Account";
-      document.getElementById("seller-pill-btn").textContent = label;
-      document.getElementById("seller-pill-btn-mobile").textContent = label;
+      document.getElementById("seller-pill-btn").textContent = seller ? seller.name : "Seller Account";
     }
 
     function switchPage(p, newCat = null) {
@@ -1004,7 +971,6 @@
       document.getElementById("btn-cat-part").className = c === "part"
         ? "px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm"
         : "px-4 py-2 rounded-lg text-sm font-bold text-slate-600";
-      document.getElementById("spare-parts-preview").classList.toggle("hidden", c !== "motor");
       document.getElementById("motor-filters").classList.toggle("hidden", c !== "motor");
       document.getElementById("part-filters").classList.toggle("hidden", c !== "part");
       document.getElementById("part-filters").classList.toggle("grid", c === "part");
@@ -1089,7 +1055,6 @@
         if (listings.length === 0) {
           document.getElementById("market-grid").innerHTML =
             `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No approved active listings match your filters.</div>`;
-          if (cat === "motor") await loadSparePartsPreview();
           return;
         }
 
@@ -1125,32 +1090,7 @@
             </div>
           `;
         }).join("");
-        if (cat === "motor") await loadSparePartsPreview();
       });
-    }
-
-    async function loadSparePartsPreview() {
-      const grid = document.getElementById("spare-parts-grid");
-      try {
-        const { listings = [] } = await apiFetch("/api/listings?category=part&sort=newest&limit=4");
-        grid.innerHTML = listings.length
-          ? listings.map((item) => `
-            <article class="overflow-hidden rounded-xl border border-slate-200 bg-white card-lift">
-              <button type="button" onclick="openDetail('${item.id}')" class="block w-full text-left">
-                <img src="${item.cover_photo || ""}" alt="${item.title}" loading="lazy" class="aspect-[16/10] w-full bg-slate-100 object-cover" />
-                <span class="block p-3">
-                  <strong class="block truncate text-sm">${item.title}</strong>
-                  <span class="mt-1 block text-xs text-slate-500">${item.town} · ${item.part_name || "Spare part"}</span>
-                  <span class="mt-2 block font-extrabold text-emerald-700">KES ${Number(item.price_kes).toLocaleString()}</span>
-                </span>
-              </button>
-            </article>
-          `).join("")
-          : `<div class="col-span-full rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">No spare parts are currently listed.</div>`;
-      } catch (error) {
-        console.error("Could not load spare parts preview.", error);
-        grid.innerHTML = `<div class="col-span-full rounded-xl border border-amber-200 bg-amber-50 p-6 text-center text-sm text-amber-900">Spare parts could not be loaded right now. Please try again later.</div>`;
-      }
     }
 
     function filterStore(slug, name) {
@@ -1515,7 +1455,7 @@
         try {
           const firebase = await getFirebaseAuth();
           await firebase.sendPasswordReset(document.getElementById("fp-email").value.trim());
-          alert("Firebase password reset link sent. Check your email.");
+          alert("Password reset link sent. Check your email.");
         } catch (err) {
           alert(firebaseAuthErrorMessage(err));
         }
@@ -1651,7 +1591,7 @@
 
     function showPayHeroModal(amount, purposeLabel) {
       if (pollTimer) clearInterval(pollTimer);
-      document.getElementById("ph-title").textContent = "Pay with M-Pesa (PayHero)";
+      document.getElementById("ph-title").textContent = "Pay with M-Pesa";
       document.getElementById("ph-purpose-label").textContent = purposeLabel;
       document.getElementById("ph-amount").value = String(amount);
       document.getElementById("ph-phone").value = seller?.whatsapp_phone || seller?.call_phone || "";
@@ -1934,63 +1874,8 @@
     function dismissCookieNotice() {
       localStorage.setItem("wariara_cookie_notice", "dismissed");
       document.getElementById("cookie-notice").classList.add("hidden");
-      document.getElementById("install-banner").style.bottom = "0.75rem";
     }
 
-    let deferredInstallPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      localStorage.setItem("wariara_install_prompt_dismissed", "installed");
-      document.getElementById("install-banner").classList.add("hidden");
-      deferredInstallPrompt = null;
-    });
-
-    async function installApp() {
-      const help = document.getElementById("install-help");
-      if (!deferredInstallPrompt) {
-        help.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
-          ? "To install, tap Share in your browser, then choose Add to Home Screen."
-          : "If no install prompt appears, open your browser menu and choose Install app or Add to Home screen.";
-        return;
-      }
-
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (outcome === "accepted") {
-        localStorage.setItem("wariara_install_prompt_dismissed", "installed");
-        document.getElementById("install-banner").classList.add("hidden");
-      } else {
-        help.textContent = "You can install the app later from your browser menu.";
-      }
-    }
-
-    function dismissInstallPrompt() {
-      localStorage.setItem("wariara_install_prompt_dismissed", "dismissed");
-      document.getElementById("install-banner").classList.add("hidden");
-    }
-
-    function initializePwa() {
-      const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (!isInstalled && !localStorage.getItem("wariara_install_prompt_dismissed")) {
-        const banner = document.getElementById("install-banner");
-        banner.classList.remove("hidden");
-        if (!localStorage.getItem("wariara_cookie_notice")) banner.style.bottom = "9rem";
-      }
-
-      if ("serviceWorker" in navigator && window.isSecureContext) {
-        navigator.serviceWorker.register("./service-worker.js").catch((error) => {
-          console.error("Could not register the app service worker.", error);
-        });
-      }
-    }
-
-    initializePwa();
     boot();
   </script>
 </body>
