@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +18,14 @@
     .card-lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .card-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08); }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
+    #startup-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #fff; opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0.35s ease; }
+    #startup-loader.is-dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
+    .startup-loader-content { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+    .startup-loader-logo { width: min(42vw, 176px); height: min(42vw, 176px); object-fit: contain; }
+    .startup-loader-status { display: flex; align-items: center; gap: 0.65rem; color: #334155; font-size: 0.95rem; font-weight: 600; }
+    .startup-loader-spinner { width: 1.2rem; height: 1.2rem; flex: none; border: 2px solid #a7f3d0; border-top-color: #047857; border-radius: 50%; animation: startup-loader-spin 0.8s linear infinite; }
+    @keyframes startup-loader-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .startup-loader-spinner { animation-duration: 2s; } }
     #mobile-menu-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 85%; max-width: 300px; background: white; z-index: 60; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 20px rgba(0,0,0,0.1); }
     #mobile-menu-panel.is-open { transform: translateX(0); }
     #mobile-menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
@@ -30,6 +39,13 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <div id="startup-loader" role="status" aria-live="polite">
+    <div class="startup-loader-content">
+      <img src="logo.png" alt="Wariara Cars Central Rift" class="startup-loader-logo" />
+      <div class="startup-loader-status"><span class="startup-loader-spinner" aria-hidden="true"></span><span>Verifying your request...</span></div>
+      <p class="text-sm text-slate-500">Thank you for visiting</p>
+    </div>
+  </div>
 
   <!-- TOP NAVIGATION (NO ADMIN BUTTON) -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
@@ -812,6 +828,8 @@
         }
       } catch (err) {
         alert(err.message);
+      } finally {
+        document.getElementById("startup-loader").classList.add("is-dismissed");
       }
     }
 
