@@ -16,15 +16,15 @@
     .card-lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .card-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08); }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
-    #mobile-menu-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 85%; max-width: 300px; background: white; z-index: 60; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 20px rgba(0,0,0,0.1); }
-    #mobile-menu-panel.is-open { transform: translateX(0); }
-    #mobile-menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
-    #mobile-menu-overlay.is-open { opacity: 1; visibility: visible; }
     @media (max-width: 639px) {
       #mobile-market-filters:not(.is-open) #market-filter-controls { display: none; }
       header { min-height: auto; }
       header .min-h-16 { min-height: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
       header .border-t { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      #mobile-menu-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 85%; max-width: 300px; background: white; z-index: 60; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 20px rgba(0,0,0,0.1); }
+      #mobile-menu-panel.is-open { transform: translateX(0); }
+      #mobile-menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
+      #mobile-menu-overlay.is-open { opacity: 1; visibility: visible; }
     }
   </style>
 </head>
@@ -33,31 +33,78 @@
   <!-- TOP NAVIGATION (NO ADMIN BUTTON) -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-nowrap items-center justify-between gap-2">
-      <div class="flex min-w-0 items-center">
+      <div class="flex min-w-0 items-center gap-4 lg:gap-6">
         <button type="button" onclick="switchPage('market', 'motor')" class="flex items-center gap-2.5 text-left">
-          <img src="logo.png" alt="Wariara Cars Central Rift Logo" class="w-24 h-24 shrink-0 object-contain" />
+          <img src="logo.png" alt="Wariara Cars Central Rift Logo" class="w-9 h-9 rounded-lg object-contain bg-slate-100 border border-slate-200" />
           <span>
             <strong class="block text-base sm:text-lg leading-tight text-slate-900">Wariara Cars Central Rift</strong>
           </span>
         </button>
+
+        <nav class="hidden lg:flex items-center gap-4 text-sm font-semibold text-slate-600">
+          <button type="button" onclick="switchPage('market', 'motor')" class="hover:text-emerald-700">Motors</button>
+          <button type="button" onclick="switchPage('market', 'part')" class="hover:text-emerald-700">Spare Parts</button>
+          <button type="button" onclick="switchPage('dealers')" class="hover:text-emerald-700">Dealer</button>
+          <button type="button" onclick="openSellerWorkspace()" class="hover:text-emerald-700">My Posts</button>
+          <a href="market.html" class="hover:text-emerald-700">Market Data</a>
+          <a href="terms.html" class="hover:text-emerald-700">Terms & Conditions</a>
+        </nav>
       </div>
 
-      <button type="button" onclick="openSellerWorkspace()" id="seller-pill-btn" class="hidden sm:inline-flex max-w-40 truncate rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">
-        Sign In / Create Account
-      </button>
-      <button type="button" onclick="toggleMobileMenu()" class="ml-auto shrink-0 rounded-lg p-2 hover:bg-slate-100" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-panel">
+      <div class="ml-auto hidden items-center gap-2 text-xs sm:text-sm lg:flex">
+        <button type="button" onclick="openSellerOnboardingModal(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 sm:px-3.5 py-2 rounded-lg shadow-sm">
+          Sell With Us
+        </button>
+        <button type="button" onclick="openSellerWorkspace()" id="seller-pill-btn" class="border border-slate-300 hover:bg-slate-50 font-semibold px-3 py-2 rounded-lg">
+          Seller Account
+        </button>
+      </div>
+      <button type="button" onclick="toggleMobileMenu()" class="ml-auto shrink-0 rounded-lg p-2 hover:bg-slate-100 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-panel">
         <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
     </div>
+
+    <!-- QUICK SELLER & INFO BUTTON BAR (MOBILE & DESKTOP COMPATIBLE) -->
+    <div class="border-t border-slate-100 bg-slate-50 px-4 sm:px-6 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-2 text-xs font-bold">
+        <button type="button" onclick="openSellerOnboardingModal(this)" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 lg:hidden">
+          Sell With Us
+        </button>
+        <button type="button" onclick="openSellerWorkspace()" id="seller-pill-btn-mobile" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-800 hover:border-emerald-600 lg:hidden">
+          Seller Account
+        </button>
+        <button type="button" onclick="startSellingForCategory('motor', this)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap">
+          Sell Your Car
+        </button>
+        <button type="button" onclick="startSellingForCategory('part', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          Spare Parts Sell
+        </button>
+        <button type="button" onclick="switchPage('dealers')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          Dealer
+        </button>
+        <button type="button" onclick="startSellingForCategory('motor', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          Advertise With Us
+        </button>
+        <a href="faq.html" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          FAQ
+        </a>
+        <button type="button" onclick="openInfoModal('contact')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          Contact Us (0184966000)
+        </button>
+        <a href="terms.html" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 text-slate-800 whitespace-nowrap">
+          Terms & Conditions
+        </a>
+      </div>
+    </div>
   </header>
 
   <!-- Mobile menu overlay -->
-  <div id="mobile-menu-overlay" class="hidden" onclick="closeMobileMenu()" aria-hidden="true"></div>
+  <div id="mobile-menu-overlay" class="hidden lg:hidden" onclick="closeMobileMenu()" aria-hidden="true"></div>
 
   <!-- Mobile menu panel -->
-  <div id="mobile-menu-panel" class="hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <div id="mobile-menu-panel" class="hidden lg:hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Navigation menu">
     <div class="p-4 border-b border-slate-200 flex items-center justify-between">
       <span class="font-bold text-slate-900">Menu</span>
       <button type="button" onclick="closeMobileMenu()" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Close menu">
@@ -67,19 +114,21 @@
       </button>
     </div>
     <nav class="flex-1 overflow-y-auto p-4 space-y-3">
-      <button type="button" onclick="switchPage('market', 'motor'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200">Browse Motors</button>
-      <button type="button" onclick="switchPage('market', 'part'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200">Browse Spare Parts</button>
+      <button type="button" onclick="switchPage('market', 'motor'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Motors</button>
+      <button type="button" onclick="switchPage('market', 'part'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Spare Parts</button>
       <button type="button" onclick="switchPage('dealers'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Dealer</button>
-      <button type="button" onclick="openSellerWorkspace(); closeMobileMenu()" id="seller-pill-btn-menu" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">Sign In / Create Account</button>
+      <button type="button" onclick="openSellerWorkspace(); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200">My Posts</button>
       <a href="market.html" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200 block">Market Data</a>
-      <a href="faq.html" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200 block">FAQ</a>
       <a href="terms.html" class="w-full text-left px-4 py-3 rounded-lg bg-slate-50 text-slate-900 font-semibold border border-slate-200 block">Terms & Conditions</a>
       <hr class="border-slate-200 my-2" />
       <button type="button" onclick="openSellerOnboardingModal(this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-emerald-600 text-white font-bold border border-emerald-700">Sell With Us</button>
       <button type="button" onclick="startSellingForCategory('motor', this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Sell Your Car</button>
-      <button type="button" onclick="startSellingForCategory('part', this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Sell Spare Parts</button>
+      <button type="button" onclick="startSellingForCategory('part', this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Spare Parts Sell</button>
+      <button type="button" onclick="switchPage('dealers'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Dealer</button>
       <button type="button" onclick="startSellingForCategory('motor', this); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Advertise With Us</button>
+      <a href="faq.html" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold block">FAQ</a>
       <button type="button" onclick="openInfoModal('contact'); closeMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Contact Us (0184966000)</button>
+      <a href="terms.html" class="w-full text-left px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold block">Terms & Conditions</a>
     </nav>
     <div class="p-4 border-t border-slate-200 text-center text-xs text-slate-500">
       Wariara Cars Central Rift · Call / WhatsApp: 0184966000
@@ -96,6 +145,12 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
               Approved listings only — search by car, spare part, or seller name and contact directly.
             </p>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+              <button type="button" onclick="setCat('motor')" class="rounded-lg bg-slate-900 px-3 py-2 text-white">Buy Motors</button>
+              <button type="button" onclick="setCat('part')" class="rounded-lg border border-slate-300 bg-white px-3 py-2">Buy Spare Parts</button>
+              <button type="button" onclick="openSellerOnboardingModal(this)" class="rounded-lg bg-emerald-600 px-3 py-2 text-white">Sell With Us</button>
+              <button type="button" onclick="startSellingForCategory('motor', this)" class="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800">Advertise With Us</button>
+            </div>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
             <button type="button" onclick="setCat('motor')" id="btn-cat-motor" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm">Motors</button>
@@ -197,7 +252,8 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
-        <span><strong id="count-label" class="text-slate-800">Loading...</strong> <span id="count-unit">active approved posts</span></span>
+        <span><strong id="count-label" class="text-slate-800">Loading...</strong> active approved posts</span>
+        <span>Unlimited sponsored posts · Free posts run for 14 days</span>
       </div>
 
       <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
@@ -379,7 +435,6 @@
             <div>
               <h3 class="font-extrabold text-lg">Post Plans (M-Pesa via PayHero)</h3>
               <p class="text-xs text-slate-500">Your first 5 posts are free and each runs for 14 days after approval. Paid plan duration is set by the plan.</p>
-              <p class="mt-1 text-xs text-slate-500">Unlimited sponsored posts are available; higher sponsorship amounts rank higher in sponsored listings.</p>
             </div>
             <button type="button" onclick="startSellingFlow(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
               + Create Post
@@ -406,7 +461,7 @@
 
   </main>
 
-  <!-- SELLER ONBOARDING MODAL (SELL YOUR CAR / SELL SPARE PARTS) -->
+  <!-- SELLER ONBOARDING MODAL (SELL YOUR CAR / SPARE PARTS SELL) -->
   <div id="modal-sell-with-us" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 relative shadow-xl">
       <button type="button" onclick="closeM('modal-sell-with-us')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
@@ -423,7 +478,7 @@
           <div class="text-xs text-emerald-800 mt-1">Cars, trucks, bikes, imports & local units.</div>
         </button>
         <button type="button" onclick="closeM('modal-sell-with-us'); startSellingForCategory('part', this)" class="p-4 rounded-xl border-2 border-slate-300 bg-slate-50 text-left hover:border-emerald-600">
-          <div class="font-extrabold text-slate-900 text-sm">Sell Spare Parts</div>
+          <div class="font-extrabold text-slate-900 text-sm">Spare Parts Sell</div>
           <div class="text-xs text-slate-600 mt-1">Genuine & aftermarket parts by make, model & year.</div>
         </button>
       </div>
@@ -800,9 +855,13 @@
     async function boot() {
       try {
         meta = await apiFetch("/api/meta");
+        const brands = [...new Set(meta.catalog.map((x) => x.brand))];
+        document.getElementById("quick-makes").innerHTML =
+          `<button type="button" onclick="pickBrand('')" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold">All</button>` +
+          brands.slice(0, 8).map((b) => `<button type="button" onclick="pickBrand('${b}')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold">${b}</button>`).join("");
+        document.getElementById("f-brand").innerHTML = `<option value="">All Brands</option>` + brands.map((b) => `<option value="${b}">${b}</option>`).join("");
         const bodies = [...new Set(meta.catalog.map((x) => x.body_type))];
         document.getElementById("f-body").innerHTML = `<option value="">Body: All</option>` + bodies.map((b) => `<option value="${b}">${b}</option>`).join("");
-        await loadAvailableBrands();
         updateSellerPill();
 
         await loadListings();
@@ -819,25 +878,7 @@
     function updateSellerPill() {
       const label = seller ? seller.name : "Seller Account";
       document.getElementById("seller-pill-btn").textContent = label;
-      document.getElementById("seller-pill-btn-menu").textContent = label;
-    }
-
-    async function loadAvailableBrands() {
-      const params = new URLSearchParams({ category: cat });
-      if (storeSlug) params.set("seller_slug", storeSlug);
-      const { listings = [] } = await apiFetch(`/api/listings?${params.toString()}`);
-      const brands = [...new Set(listings
-        .map((listing) => cat === "motor" ? listing.brand : listing.part_make)
-        .filter(Boolean)
-        .map((brand) => String(brand).trim())
-        .filter(Boolean))].sort((a, b) => a.localeCompare(b));
-      const brandSelect = document.getElementById("f-brand");
-      const selectedBrand = brandSelect.value;
-      brandSelect.innerHTML = `<option value="">All Brands</option>` + brands.map((brand) => `<option value="${brand}">${brand}</option>`).join("");
-      if (brands.includes(selectedBrand)) brandSelect.value = selectedBrand;
-      document.getElementById("quick-makes").innerHTML =
-        `<button type="button" onclick="pickBrand('')" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold">All</button>` +
-        brands.slice(0, 8).map((brand) => `<button type="button" onclick="pickBrand('${brand}')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold">${brand}</button>`).join("");
+      document.getElementById("seller-pill-btn-mobile").textContent = label;
     }
 
     function switchPage(p, newCat = null) {
@@ -955,7 +996,7 @@
       document.getElementById("modal-info").classList.remove("hidden");
     }
 
-    async function setCat(c) {
+    function setCat(c) {
       cat = c;
       document.getElementById("btn-cat-motor").className = c === "motor"
         ? "px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm"
@@ -967,7 +1008,6 @@
       document.getElementById("motor-filters").classList.toggle("hidden", c !== "motor");
       document.getElementById("part-filters").classList.toggle("hidden", c !== "part");
       document.getElementById("part-filters").classList.toggle("grid", c === "part");
-      await loadAvailableBrands();
       loadListings();
     }
 
@@ -1045,7 +1085,6 @@
 
         const { listings = [] } = await apiFetch(`/api/listings?${qs.toString()}`);
         document.getElementById("count-label").textContent = listings.length;
-        document.getElementById("count-unit").textContent = `active approved post${listings.length === 1 ? "" : "s"}`;
 
         if (listings.length === 0) {
           document.getElementById("market-grid").innerHTML =
