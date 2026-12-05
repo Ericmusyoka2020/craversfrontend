@@ -26,15 +26,42 @@
     .startup-loader-spinner { width: 1.2rem; height: 1.2rem; flex: none; border: 2px solid #a7f3d0; border-top-color: #047857; border-radius: 50%; animation: startup-loader-spin 0.8s linear infinite; }
     @keyframes startup-loader-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .startup-loader-spinner { animation-duration: 2s; } }
+    .search-filter-select { min-height: 3rem; max-width: 100%; border: 1px solid #e5e7eb; border-radius: 9999px; background-color: #fff; padding: 0.65rem 2.4rem 0.65rem 1rem; color: #1f2937; font-size: 0.95rem; font-weight: 500; }
+    .search-filter-select:focus { outline: 2px solid #bef264; outline-offset: 1px; }
+    .search-chip { min-height: 2.75rem; border: 1px solid #e5e7eb; border-radius: 9999px; background: #fff; padding: 0.55rem 1.1rem; color: #64748b; font-size: 0.95rem; font-weight: 500; }
+    .search-chip:hover, .search-chip.is-active { border-color: #111; background: #111; color: #fff; }
+    #seller-type-panel { display: none; }
+    #seller-type-panel.is-open { display: flex; }
     #mobile-menu-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 85%; max-width: 300px; background: white; z-index: 60; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 20px rgba(0,0,0,0.1); }
     #mobile-menu-panel.is-open { transform: translateX(0); }
     #mobile-menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
     #mobile-menu-overlay.is-open { opacity: 1; visibility: visible; }
     @media (max-width: 639px) {
-      #mobile-market-filters:not(.is-open) #market-filter-controls { display: none; }
+      main.max-w-7xl { padding-top: 0.5rem; padding-bottom: 0.75rem; }
       header { min-height: auto; }
       header .min-h-16 { min-height: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      header button img.w-24.h-24 { width: 3.25rem; height: 3.25rem; }
       header .border-t { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      #page-market > div:first-child { margin-bottom: 0.75rem; gap: 0.5rem; }
+      #page-market > div:first-child > * + * { margin-top: 0.45rem; }
+      #page-market .search-action-row { flex-direction: row; gap: 0.45rem; }
+      #page-market .search-action-row input { min-height: 2.75rem; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+      #page-market .search-action-row button { min-height: 2.75rem; flex: none; padding: 0.5rem 1rem; font-size: 0.9rem; }
+      #page-market .search-filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+      #page-market .search-filter-select { width: 100%; min-height: 2.5rem; padding: 0.45rem 1.8rem 0.45rem 0.75rem; font-size: 0.8rem; }
+      #seller-type-panel { display: none; padding: 0.5rem; }
+      #seller-type-toggle, #active-search-filters .search-chip, #quick-makes .search-chip, #quick-bodies .search-chip { min-height: 2.15rem; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      #quick-makes, #quick-bodies { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #quick-makes::-webkit-scrollbar, #quick-bodies::-webkit-scrollbar { display: none; }
+      #quick-makes .search-chip, #quick-bodies .search-chip { flex: none; }
+      #quick-makes:empty, #quick-bodies:empty { display: none; }
+      #page-market > div:first-child > details > summary { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+      #page-market > div:nth-child(2) { margin-bottom: 0.5rem; }
+      #market-grid { gap: 0.75rem; }
+      #cookie-notice { bottom: 0.4rem; left: 0.4rem; right: 0.4rem; padding: 0.55rem; }
+      #cookie-notice > div { flex-direction: row; align-items: center; gap: 0.5rem; }
+      #cookie-notice p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.65rem; line-height: 1.25; }
+      #cookie-notice button { flex: none; padding: 0.45rem 0.6rem; }
     }
   </style>
 </head>
@@ -105,114 +132,88 @@
 
     <!-- PAGE 1: PUBLIC MARKETPLACE -->
     <section id="page-market">
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 lg:p-6 mb-4 sm:mb-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 sm:mb-4">
-          <div>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Approved listings only — search by car, spare part, or seller name and contact directly.
-            </p>
-          </div>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
-            <button type="button" onclick="setCat('motor')" id="btn-cat-motor" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm">Motors</button>
-            <button type="button" onclick="setCat('part')" id="btn-cat-part" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600">Spare Parts</button>
-          </div>
+      <div class="mb-5 space-y-3">
+        <div class="search-action-row flex flex-col sm:flex-row gap-2">
+          <input id="f-q" type="search" placeholder='Try "Toyota Prado"' onkeydown="if(event.key === 'Enter') loadListings()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base focus:outline-none focus:border-lime-400" />
+          <button type="button" onclick="loadListings(this)" class="min-h-14 rounded-xl bg-lime-300 px-8 py-3 text-base font-bold text-slate-950 hover:bg-lime-400">Search</button>
         </div>
 
-        <div id="quick-makes" class="flex flex-wrap gap-2 mb-3"></div>
-
-        <div id="mobile-market-filters" class="mt-3 sm:mt-0">
-          <button type="button" onclick="toggleMobileFilters()" aria-controls="market-filter-controls" aria-expanded="false" class="sm:hidden flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800">
-            <span class="flex flex-col gap-1" aria-hidden="true"><span class="block h-0.5 w-5 bg-current"></span><span class="block h-0.5 w-5 bg-current"></span><span class="block h-0.5 w-5 bg-current"></span></span>
-            <span id="mobile-filter-label">Search & filters</span>
-          </button>
-          <div id="market-filter-controls" class="pt-3 sm:pt-0">
-        <div class="flex flex-wrap gap-2 mb-4 text-xs">
-          <button type="button" onclick="setBudget('', '')" class="px-3 py-1.5 rounded-full border border-slate-200 hover:border-emerald-600 font-medium">All Prices</button>
-          <button type="button" onclick="setBudget('', 500000)" class="px-3 py-1.5 rounded-full border border-slate-200 hover:border-emerald-600 font-medium">Under 500K</button>
-          <button type="button" onclick="setBudget('', 1000000)" class="px-3 py-1.5 rounded-full border border-slate-200 hover:border-emerald-600 font-medium">Under 1M</button>
-          <button type="button" onclick="setBudget(1000000, 2500000)" class="px-3 py-1.5 rounded-full border border-slate-200 hover:border-emerald-600 font-medium">1M - 2.5M</button>
-          <button type="button" onclick="setBudget(2500000, '')" class="px-3 py-1.5 rounded-full border border-slate-200 hover:border-emerald-600 font-medium">Above 2.5M</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
-          <input id="f-q" type="text" placeholder="Search keyword..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
-          <input id="f-seller" type="text" placeholder="Search seller name..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
-          <select id="f-town" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <div class="search-filter-row flex flex-wrap gap-2">
+          <select id="ui-budget" aria-label="Budget" onchange="syncSearchBudget(this.value)" class="search-filter-select">
+            <option value="">Budget</option><option value="500000">Under KES 500K</option><option value="1000000">Under KES 1M</option><option value="2500000">KES 1M - 2.5M</option><option value="above2500000">Above KES 2.5M</option>
+          </select>
+          <select id="ui-year" aria-label="Year" onchange="syncSearchYear(this.value)" class="search-filter-select"><option value="">Year</option></select>
+          <select id="f-town" aria-label="Location" class="search-filter-select">
             <option value="">All Towns</option>
             <option>Nakuru</option><option>Naivasha</option><option>Eldoret</option>
             <option>Nyahururu</option><option>Kericho</option><option>Narok</option>
             <option>Gilgil</option><option>Molo</option><option>Thika</option>
             <option>Nairobi</option><option>Mombasa</option>
           </select>
-          <select id="f-brand" onchange="syncFilterModels()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="">All Brands</option>
+          <select id="f-body" aria-label="Body type" class="search-filter-select">
+            <option value="">Body</option>
           </select>
-          <select id="f-model" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="">All Models</option>
-          </select>
-          <input id="f-min-p" type="number" placeholder="Min KES" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          <input id="f-max-p" type="number" placeholder="Max KES" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
         </div>
 
-        <div id="motor-filters" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mt-2.5 text-xs">
-          <select id="f-vtype" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Type: All</option><option>Car</option><option>Truck</option><option>Bike</option>
-          </select>
-          <select id="f-body" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Body: All</option>
-          </select>
-          <select id="f-cond" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Condition: All</option><option>New</option><option>Used</option><option>Import</option>
-          </select>
-          <select id="f-fuel" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Fuel: All</option><option>Diesel</option><option>Petrol</option><option>Gas</option><option>PHEV</option><option>EV</option><option>REEV</option>
-          </select>
-          <select id="f-trans" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Trans: All</option><option>Manual</option><option>Automatic</option>
-          </select>
-          <select id="f-drive" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Drive: All</option><option>Left</option><option>Right</option>
-          </select>
-          <select id="f-ac" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Air Con: All</option><option>Yes</option><option>No</option>
-          </select>
-          <input id="f-min-yr" type="number" placeholder="Year From" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50" />
+        <div class="flex flex-wrap gap-2">
+          <button id="seller-type-toggle" type="button" onclick="toggleSellerTypePanel()" aria-controls="seller-type-panel" aria-expanded="false" class="search-chip is-active">Dealers <span aria-hidden="true">▾</span></button>
         </div>
+        <div id="seller-type-panel" class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
+          <button type="button" data-seller-type="everyone" onclick="setSellerType('')" class="search-chip">Everyone</button>
+          <button type="button" data-seller-type="dealer" onclick="setSellerType('dealer')" class="search-chip is-active">Dealers</button>
+          <button type="button" data-seller-type="private" onclick="setSellerType('private')" class="search-chip">Private sellers</button>
+        </div>
+        <div id="active-search-filters" class="flex flex-wrap gap-2"></div>
 
-        <div id="part-filters" class="hidden grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 text-xs">
-          <select id="f-pcond" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Condition: All</option><option>Used</option><option>New</option><option>Refurbished</option>
-          </select>
-          <select id="f-pauth" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50">
-            <option value="">Genuine & Aftermarket</option><option>Genuine</option><option>Aftermarket</option>
-          </select>
-          <input id="f-pyr" type="number" placeholder="Vehicle Year" class="border border-slate-200 rounded-lg px-2 py-2 bg-slate-50" />
-        </div>
+        <div id="quick-makes" class="flex flex-wrap gap-2"></div>
+        <div id="quick-bodies" class="flex flex-wrap gap-2"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="loadListings(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Filter</button>
-            <button type="button" onclick="resetAllFilters()" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-2">Reset</button>
-            <span id="store-filter-tag" class="hidden bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full"></span>
+        <details class="rounded-xl border border-slate-200 bg-white">
+          <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700">More filters</summary>
+          <div class="space-y-3 border-t border-slate-100 p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input id="f-seller" type="text" placeholder="Search seller name..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+              <select id="f-brand" onchange="syncFilterModels()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">All Brands</option></select>
+              <select id="f-model" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">All Models</option></select>
+              <input id="f-min-p" type="number" placeholder="Min KES" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input id="f-max-p" type="number" placeholder="Max KES" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div id="motor-filters" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <select id="f-vtype" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Type: All</option><option>Car</option><option>Truck</option><option>Bike</option></select>
+              <select id="f-cond" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Condition: All</option><option>New</option><option>Used</option><option>Import</option></select>
+              <select id="f-fuel" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Fuel: All</option><option>Diesel</option><option>Petrol</option><option>Gas</option><option>PHEV</option><option>EV</option><option>REEV</option></select>
+              <select id="f-trans" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Trans: All</option><option>Manual</option><option>Automatic</option></select>
+              <select id="f-drive" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Drive: All</option><option>Left</option><option>Right</option></select>
+              <select id="f-ac" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Air Con: All</option><option>Yes</option><option>No</option></select>
+              <input id="f-min-yr" type="number" placeholder="Year From" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2" />
+            </div>
+            <div id="part-filters" class="hidden grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <select id="f-pcond" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Condition: All</option><option>Used</option><option>New</option><option>Refurbished</option></select>
+              <select id="f-pauth" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2"><option value="">Genuine & Aftermarket</option><option>Genuine</option><option>Aftermarket</option></select>
+              <input id="f-pyr" type="number" placeholder="Vehicle Year" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="resetAllFilters()" class="px-2 py-2 text-sm text-slate-500 hover:text-slate-800">Reset</button>
+                <span id="store-filter-tag" class="hidden rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900"></span>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <label for="f-sort" class="text-slate-500">Sort:</label>
+                <select id="f-sort" onchange="loadListings()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium">
+                  <option value="featured">Sponsored & Fair Feed</option><option value="newest">Newest</option><option value="price_asc">Price: Low to High</option><option value="price_desc">Price: High to Low</option><option value="mileage_asc">Lowest Mileage</option><option value="year_desc">Newest Year</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div class="flex items-center gap-2 text-sm">
-            <label for="f-sort" class="text-slate-500">Sort:</label>
-            <select id="f-sort" onchange="loadListings()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-medium">
-              <option value="featured">Sponsored & Fair Feed</option>
-              <option value="newest">Newest</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="mileage_asc">Lowest Mileage</option>
-              <option value="year_desc">Newest Year</option>
-            </select>
-          </div>
-        </div>
-          </div>
-        </div>
+        </details>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
         <span><strong id="count-label" class="text-slate-800">Loading...</strong> <span id="count-unit">active approved posts</span></span>
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5">
+          <button type="button" onclick="setCat('motor')" id="btn-cat-motor" class="rounded-md bg-white px-2.5 py-1.5 text-xs font-bold text-emerald-700 shadow-sm">Motors</button>
+          <button type="button" onclick="setCat('part')" id="btn-cat-part" class="rounded-md px-2.5 py-1.5 text-xs font-bold text-slate-600">Parts</button>
+        </div>
       </div>
 
       <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
@@ -681,6 +682,7 @@
     let seller = JSON.parse(localStorage.getItem("wariara_seller") || "null");
     let meta = { catalog: [], plans: [], priorityPlans: [], settings: {} };
     let cat = "motor";
+    let sellerType = "dealer";
     let postCat = "motor";
     let storeSlug = "";
     let photos = [];
@@ -816,7 +818,13 @@
       try {
         meta = await apiFetch("/api/meta");
         const bodies = [...new Set(meta.catalog.map((x) => x.body_type))];
-        document.getElementById("f-body").innerHTML = `<option value="">Body: All</option>` + bodies.map((b) => `<option value="${b}">${b}</option>`).join("");
+        document.getElementById("f-body").innerHTML = `<option value="">Body</option>` + bodies.map((b) => `<option value="${b}">${b}</option>`).join("");
+        const yearSelect = document.getElementById("ui-year");
+        for (let year = new Date().getFullYear(); year >= 1980; year--) {
+          yearSelect.add(new Option(String(year), String(year)));
+        }
+        renderQuickBodies(bodies);
+        updateSellerTypeUI();
         await loadAvailableBrands();
         updateSellerPill();
 
@@ -852,8 +860,69 @@
       brandSelect.innerHTML = `<option value="">All Brands</option>` + brands.map((brand) => `<option value="${brand}">${brand}</option>`).join("");
       if (brands.includes(selectedBrand)) brandSelect.value = selectedBrand;
       document.getElementById("quick-makes").innerHTML =
-        `<button type="button" onclick="pickBrand('')" class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold">All</button>` +
-        brands.slice(0, 8).map((brand) => `<button type="button" onclick="pickBrand('${brand}')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold">${brand}</button>`).join("");
+        brands.slice(0, 8).map((brand) => `<button type="button" onclick="pickBrand('${brand}'); event.currentTarget.classList.toggle('is-active')" class="search-chip">${brand}</button>`).join("");
+    }
+
+    function renderQuickBodies(bodies) {
+      document.getElementById("quick-bodies").innerHTML = bodies.slice(0, 8)
+        .map((body) => `<button type="button" onclick="pickBody('${body}')" class="search-chip">${body}</button>`).join("");
+    }
+
+    function syncSearchBudget(value) {
+      const ranges = {
+        "": ["", ""],
+        "500000": ["", "500000"],
+        "1000000": ["", "1000000"],
+        "2500000": ["1000000", "2500000"],
+        above2500000: ["2500000", ""],
+      };
+      [document.getElementById("f-min-p").value, document.getElementById("f-max-p").value] = ranges[value] || ["", ""];
+      loadListings();
+    }
+
+    function syncSearchYear(value) {
+      document.getElementById("f-min-yr").value = value;
+      document.getElementById("f-pyr").value = value;
+      loadListings();
+    }
+
+    function toggleSellerTypePanel() {
+      const panel = document.getElementById("seller-type-panel");
+      const button = document.getElementById("seller-type-toggle");
+      const isOpen = panel.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.innerHTML = `${sellerType === "dealer" ? "Dealers" : sellerType === "private" ? "Private sellers" : "Everyone"} <span aria-hidden="true">${isOpen ? "▴" : "▾"}</span>`;
+    }
+
+    function updateSellerTypeUI() {
+      const isOpen = document.getElementById("seller-type-panel").classList.contains("is-open");
+      const label = sellerType === "dealer" ? "Dealers" : sellerType === "private" ? "Private sellers" : "Everyone";
+      const toggle = document.getElementById("seller-type-toggle");
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.innerHTML = `${label} <span aria-hidden="true">${isOpen ? "▴" : "▾"}</span>`;
+      document.querySelectorAll("[data-seller-type]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.sellerType === (sellerType || "everyone"));
+      });
+      document.getElementById("active-search-filters").innerHTML = sellerType
+        ? `<button type="button" onclick="setSellerType('')" class="search-chip">${label} <span aria-hidden="true">×</span></button>`
+        : "";
+    }
+
+    function initializeSellerTypePanel() {
+      const isDesktop = !window.matchMedia("(max-width: 639px)").matches;
+      document.getElementById("seller-type-panel").classList.toggle("is-open", isDesktop);
+      updateSellerTypeUI();
+    }
+
+    function setSellerType(value) {
+      sellerType = value;
+      updateSellerTypeUI();
+      loadListings();
+    }
+
+    function pickBody(body) {
+      document.getElementById("f-body").value = body;
+      loadListings();
     }
 
     function switchPage(p, newCat = null) {
@@ -980,6 +1049,8 @@
         ? "px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm"
         : "px-4 py-2 rounded-lg text-sm font-bold text-slate-600";
       document.getElementById("spare-parts-preview").classList.toggle("hidden", c !== "motor");
+      document.getElementById("f-body").classList.toggle("hidden", c !== "motor");
+      document.getElementById("quick-bodies").classList.toggle("hidden", c !== "motor");
       document.getElementById("motor-filters").classList.toggle("hidden", c !== "motor");
       document.getElementById("part-filters").classList.toggle("hidden", c !== "part");
       document.getElementById("part-filters").classList.toggle("grid", c === "part");
@@ -1007,6 +1078,10 @@
 
     function resetAllFilters() {
       storeSlug = "";
+      sellerType = "";
+      document.getElementById("ui-budget").value = "";
+      document.getElementById("ui-year").value = "";
+      updateSellerTypeUI();
       document.getElementById("store-filter-tag").classList.add("hidden");
       ["f-q","f-seller","f-town","f-brand","f-model","f-min-p","f-max-p","f-vtype","f-body","f-cond","f-fuel","f-trans","f-drive","f-ac","f-min-yr","f-pcond","f-pauth","f-pyr"].forEach((id) => {
         const el = document.getElementById(id);
@@ -1058,6 +1133,7 @@
           if (v) qs.set(k, v);
         }
         if (storeSlug) qs.set("seller_slug", storeSlug);
+        if (sellerType) qs.set("seller_type", sellerType);
 
         const { listings = [] } = await apiFetch(`/api/listings?${qs.toString()}`);
         document.getElementById("count-label").textContent = listings.length;
@@ -1956,7 +2032,16 @@
       const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
       if (!isInstalled && !localStorage.getItem("wariara_install_prompt_dismissed")) {
         const banner = document.getElementById("install-banner");
-        banner.classList.remove("hidden");
+        if (window.matchMedia("(max-width: 639px)").matches) {
+          const revealInstallBanner = () => {
+            if (window.scrollY < window.innerHeight * 0.6) return;
+            banner.classList.remove("hidden");
+            window.removeEventListener("scroll", revealInstallBanner);
+          };
+          window.addEventListener("scroll", revealInstallBanner, { passive: true });
+        } else {
+          banner.classList.remove("hidden");
+        }
         if (!localStorage.getItem("wariara_cookie_notice")) banner.style.bottom = "9rem";
       }
 
@@ -1967,6 +2052,7 @@
       }
     }
 
+    initializeSellerTypePanel();
     initializePwa();
     boot();
   </script>
